@@ -1,0 +1,29 @@
+{
+  "groups": [
+    {
+      "name": "example",
+      "rules": [
+        {
+          "record": "job:http_requests:rate5m",
+          "expr": "sum by (job) (rate(http_requests_total[5m]))"
+        },
+        {
+          "alert": "TargetDown",
+          "expr": "up == 0",
+          "for": "2m",
+          "labels": { "severity": "page" },
+          "annotations": {
+            "summary": "{{ $labels.job }}/{{ $labels.instance }} has been down for 2 minutes"
+          }
+        },
+        {
+          "alert": "HighErrorRate",
+          "expr": "sum(rate(http_requests_total{code=\"500\"}[5m])) / sum(rate(http_requests_total[5m])) > 0.04",
+          "for": "5m",
+          "labels": { "severity": "ticket" },
+          "annotations": { "summary": "5xx ratio is {{ $value }}" }
+        }
+      ]
+    }
+  ]
+}
